@@ -82,12 +82,18 @@
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Slip-Up Recovery Protocol Trigger -->
+        <!-- Degraded Mode (All MVS Floor) Toggle -->
+        <button onclick="toggleDegradedMode()" id="degraded-mode-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:border-amber-500/50 transition active:scale-95" title="Switch all habits between Peak and Minimum Viable Standard">
+          <span id="degraded-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="degraded-label">Degraded Mode: Off</span>
+        </button>
+
+        <!-- Bad-Day Runbook (SEV-1) Trigger -->
         <button onclick="openResetProtocolModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
-          <span>Off-Day Protocol</span>
+          <span>Bad-Day Runbook</span>
         </button>
 
         <!-- Reset Day Button -->
@@ -198,6 +204,29 @@
       <!-- Dynamically populated by JS -->
     </main>
 
+    <!-- Book Companion Footer: Scope, Privacy & Offline Fallback -->
+    <footer class="mt-10 pt-6 border-t border-slate-200 dark:border-charcoal-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="space-y-1">
+        <p class="font-semibold text-slate-700 dark:text-slate-300">
+          Behavioral Operating System (BOS) · Companion Tracker
+        </p>
+        <p>
+          Intentionally minimal: built to protect your daily floor, not manage your whole life.
+        </p>
+      </div>
+      <div class="sm:text-right space-y-1">
+        <p class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span>100% Local-First: All data stays in your browser (localStorage). Zero tracking.</span>
+        </p>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500">
+          Offline fallback: Use Appendix C (Daily Operating Dashboard) in the book.
+        </p>
+      </div>
+    </footer>
+
   </div>
 
   <!-- ===================================================================== -->
@@ -274,15 +303,20 @@
     <div class="bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-start justify-between pb-4 border-b border-slate-200 dark:border-charcoal-800">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-            </svg>
-            Emergency Course Correction
-          </span>
-          <h2 class="text-xl font-extrabold mt-1">Slip-Up & Off-Day Reset Protocol</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              Runbook B · SEV-1 Floor Recovery
+            </span>
+            <button type="button" onclick="activateDegradedFromModal()" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+              Switch All to MVS Floor
+            </button>
+          </div>
+          <h2 class="text-xl font-extrabold mt-1">60-Second Bad-Day Card</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Never miss twice. A slip is an event, not your identity. Check off these 4 steps to regain command immediately.
+            Never miss twice. A slip is an event, not your identity. Run this 4-step stabilization sequence to protect your floor.
           </p>
         </div>
         <button onclick="closeResetProtocolModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800">
@@ -521,10 +555,58 @@
       document.getElementById('streak-count').textContent = state.streak;
       document.getElementById('protocol-friction-note').value = state.protocolNote || '';
       
+      updateDegradedModeButton();
       updateFilterButtons();
       renderMetrics();
       renderPillars();
       renderProtocolSteps();
+    }
+
+    // Degraded Mode (All Habits -> MVS Floor) Controls
+    function isDegradedModeActive() {
+      return state.habits.length > 0 && state.habits.every(h => h.mode === 'mvs');
+    }
+
+    function updateDegradedModeButton() {
+      const btn = document.getElementById('degraded-mode-btn');
+      const dot = document.getElementById('degraded-dot');
+      const label = document.getElementById('degraded-label');
+      if (!btn) return;
+
+      const active = isDegradedModeActive();
+      if (active) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition active:scale-95';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        label.textContent = 'Degraded Mode: ON (MVS)';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:border-amber-500/50 transition active:scale-95';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Degraded Mode: Off';
+      }
+    }
+
+    function toggleDegradedMode() {
+      const targetMode = isDegradedModeActive() ? 'peak' : 'mvs';
+      state.habits.forEach(h => {
+        h.mode = targetMode;
+      });
+      saveState();
+      renderAll();
+      showToast(
+        targetMode === 'mvs'
+          ? 'Degraded Mode ON: All standards scaled to Minimum Viable floor.'
+          : 'Peak Mode restored: All standards set to full execution.',
+        targetMode === 'mvs' ? 'amber' : 'emerald'
+      );
+    }
+
+    function activateDegradedFromModal() {
+      state.habits.forEach(h => {
+        h.mode = 'mvs';
+      });
+      saveState();
+      renderAll();
+      showToast('All habits switched to Minimum Viable Standard (MVS).', 'amber');
     }
 
     // Render Score, Progress Bars, and Execution Counts
@@ -722,6 +804,7 @@
       if (!habit || habit.mode === mode) return;
       habit.mode = mode;
       saveState();
+      updateDegradedModeButton();
       renderMetrics();
       renderPillars();
     }
