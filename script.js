@@ -16,51 +16,51 @@ const PILLARS = [
     badgeColor: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20'
   },
   {
-    id: 'shutdown',
-    title: '3. The Evening Shutdown',
-    subtitle: 'Review, stage tomorrow’s environment, and disconnect cleanly.',
-    badgeColor: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20'
-  },
-  {
     id: 'custom',
-    title: '4. Core Non-Negotiables',
+    title: '3. 4. Core Non-Negotiables',
     subtitle: 'Daily standards that forge long-term self-command.',
     badgeColor: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+  },
+  {
+    id: 'shutdown',
+    title: '4. The Evening Shutdown',
+    subtitle: 'Review, stage tomorrow’s environment, and disconnect cleanly.',
+    badgeColor: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20'
   }
 ];
 
 const VALID_PILLAR_IDS = new Set(PILLARS.map(p => p.id));
 const VALID_FILTERS = new Set(['all', 'pending', 'completed']);
 
-// Default Starter Habits
+// Tailored Default Starter Habits
 const DEFAULT_HABITS = [
   {
     id: 'h-1',
     pillar: 'morning',
-    time: '06:30 – 07:15',
+    time: '06:30 – 07:00',
     title: 'Zero-Input Morning Activation',
-    peak: 'Wake on first alarm, 500ml water, 15m sunlight walk/mobility — zero phone',
-    mvs: 'No snooze, drink 1 glass of water, 2 mins stretching before touching phone',
+    peak: 'Wake on first alarm, hydrate, 15m sunlight or mobility, zero phone/feeds until completed',
+    mvs: 'No snooze, drink a glass of water, 2m stretch before checking phone',
     mode: 'peak', // 'peak' or 'mvs'
     completed: false
   },
   {
     id: 'h-2',
     pillar: 'execution',
-    time: '07:30 – 09:00',
-    title: '90-Minute Deep Work Block',
-    peak: '90 mins uninterrupted single-tasking on #1 priority (phone in other room)',
-    mvs: '20 mins timer on #1 priority with notifications silenced',
+    time: '08:00 – 09:30',
+    title: 'Deep Work & Build Block',
+    peak: '90m uninterrupted work on Top 1 Objective; phone out of reach',
+    mvs: '20m focused sprint on Top 1 Objective with notifications silenced',
     mode: 'peak',
     completed: false
   },
   {
     id: 'h-3',
     pillar: 'custom',
-    time: '17:00 – 18:00',
-    title: 'Physical Training & Stress Reset',
-    peak: '45–60 min strength training or Zone 2 run',
-    mvs: '10-minute brisk walk or 25 pushups + squats (never hit zero)',
+    time: '17:30 – 18:15',
+    title: 'Training & Physical Reset',
+    peak: '45m strength session or Zone 2 conditioning',
+    mvs: '10m brisk walk or 2 sets of pushups/squats (never hit zero)',
     mode: 'peak',
     completed: false
   },
@@ -68,9 +68,9 @@ const DEFAULT_HABITS = [
     id: 'h-4',
     pillar: 'shutdown',
     time: '21:30 – 22:00',
-    title: 'Environment Stage & Digital Sunset',
-    peak: 'Write tomorrow’s Top 3, stage clothes/workspace, phone docked outside bedroom',
-    mvs: 'Write #1 priority for tomorrow on sticky note & put phone on airplane mode',
+    title: 'Shutdown & Next-Day Prep',
+    peak: 'Review day, write tomorrow’s Top 1 Objective, stage workspace/gear, dock phone outside bedroom',
+    mvs: 'Write tomorrow’s Top 1 Objective and set phone to Do Not Disturb / airplane mode',
     mode: 'peak',
     completed: false
   }
@@ -113,6 +113,7 @@ let state = {
   habits: [],
   protocolSteps: [],
   protocolNote: '',
+  history: [],
   lastDay: ''
 };
 
@@ -129,6 +130,7 @@ function sanitizeState(raw, fallbackState = null) {
     habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
     protocolSteps: JSON.parse(JSON.stringify(DEFAULT_PROTOCOL_STEPS)),
     protocolNote: '',
+    history: [],
     lastDay: ''
   };
 
@@ -181,6 +183,25 @@ function sanitizeState(raw, fallbackState = null) {
     protocolSteps = JSON.parse(JSON.stringify(base.protocolSteps));
   }
 
+  let history = [];
+  if (Array.isArray(raw.history)) {
+    history = raw.history
+      .filter(entry => entry && typeof entry === 'object')
+      .map((entry, idx) => ({
+        id: typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `log-${idx}-${Date.now()}`,
+        date: typeof entry.date === 'string' && entry.date.trim() ? entry.date.trim() : todayKey(),
+        scorePct: Number.isFinite(Number(entry.scorePct)) ? Math.max(0, Math.min(100, Math.round(Number(entry.scorePct)))) : 0,
+        completedCount: Number.isFinite(Number(entry.completedCount)) ? Math.max(0, Math.floor(Number(entry.completedCount))) : 0,
+        totalCount: Number.isFinite(Number(entry.totalCount)) ? Math.max(0, Math.floor(Number(entry.totalCount))) : 0,
+        peakCount: Number.isFinite(Number(entry.peakCount)) ? Math.max(0, Math.floor(Number(entry.peakCount))) : 0,
+        mvsCount: Number.isFinite(Number(entry.mvsCount)) ? Math.max(0, Math.floor(Number(entry.mvsCount))) : 0,
+        dailyMission: typeof entry.dailyMission === 'string' ? entry.dailyMission : '',
+        streakAfter: Number.isFinite(Number(entry.streakAfter)) ? Math.max(0, Math.floor(Number(entry.streakAfter))) : 0,
+        frictionNote: typeof entry.frictionNote === 'string' ? entry.frictionNote : ''
+      }))
+      .slice(0, 90);
+  }
+
   return {
     theme,
     streak,
@@ -189,6 +210,7 @@ function sanitizeState(raw, fallbackState = null) {
     habits,
     protocolSteps,
     protocolNote,
+    history,
     lastDay
   };
 }
@@ -261,11 +283,72 @@ function renderAll() {
   document.getElementById('streak-count').textContent = state.streak;
   document.getElementById('protocol-friction-note').value = state.protocolNote || '';
 
+  const historyBadge = document.getElementById('history-count-badge');
+  if (historyBadge) {
+    historyBadge.textContent = `${state.history.length}d`;
+  }
+
   updateDegradedModeButton();
   updateFilterButtons();
   renderMetrics();
   renderPillars();
   renderProtocolSteps();
+  renderHistoryModal();
+}
+
+// Compute Daily Execution Stats
+function getExecutionStats(habits = state.habits) {
+  const total = habits.length;
+  const completedHabits = habits.filter(h => h.completed);
+  const peakCompleted = completedHabits.filter(h => h.mode === 'peak').length;
+  const mvsCompleted = completedHabits.filter(h => h.mode === 'mvs').length;
+  const completedCount = completedHabits.length;
+
+  let rawPoints = 0;
+  habits.forEach(h => {
+    if (h.completed) {
+      rawPoints += (h.mode === 'peak' ? 1 : 0.75);
+    }
+  });
+
+  const percentage = total === 0 ? 0 : Math.round((rawPoints / total) * 100);
+  const peakWidth = total === 0 ? 0 : (peakCompleted / total) * 100;
+  const mvsWidth = total === 0 ? 0 : (mvsCompleted / total) * 100;
+
+  return {
+    total,
+    completedCount,
+    peakCompleted,
+    mvsCompleted,
+    percentage,
+    peakWidth,
+    mvsWidth
+  };
+}
+
+// Record a History Snapshot for the Day Being Closed
+function recordHistorySnapshot(dateStr, streakAfter) {
+  const stats = getExecutionStats();
+  const entryDate = dateStr || todayKey();
+
+  const snapshot = {
+    id: `log-${entryDate}-${Date.now()}`,
+    date: entryDate,
+    scorePct: stats.percentage,
+    completedCount: stats.completedCount,
+    totalCount: stats.total,
+    peakCount: stats.peakCompleted,
+    mvsCount: stats.mvsCompleted,
+    dailyMission: state.dailyMission || '',
+    streakAfter: Math.max(0, Math.floor(streakAfter)),
+    frictionNote: (state.protocolNote || '').trim()
+  };
+
+  // Replace any prior entry for the same date so a single day stays cleanly represented
+  state.history = [
+    snapshot,
+    ...state.history.filter(item => item.date !== entryDate)
+  ].slice(0, 90);
 }
 
 // Degraded Mode (All Habits -> MVS Floor) Controls
@@ -317,23 +400,15 @@ function activateDegradedFromModal() {
 
 // Render Score, Progress Bars, and Execution Counts
 function renderMetrics() {
-  const total = state.habits.length;
-  const completedHabits = state.habits.filter(h => h.completed);
-  const peakCompleted = completedHabits.filter(h => h.mode === 'peak').length;
-  const mvsCompleted = completedHabits.filter(h => h.mode === 'mvs').length;
-  const completedCount = completedHabits.length;
-
-  // Calculate weighted discipline score: Peak = 100% weight, MVS = 75% weight
-  let rawPoints = 0;
-  state.habits.forEach(h => {
-    if (h.completed) {
-      rawPoints += (h.mode === 'peak' ? 1 : 0.75);
-    }
-  });
-
-  const percentage = total === 0 ? 0 : Math.round((rawPoints / total) * 100);
-  const peakWidth = total === 0 ? 0 : (peakCompleted / total) * 100;
-  const mvsWidth = total === 0 ? 0 : (mvsCompleted / total) * 100;
+  const {
+    total,
+    completedCount,
+    peakCompleted,
+    mvsCompleted,
+    percentage,
+    peakWidth,
+    mvsWidth
+  } = getExecutionStats();
 
   document.getElementById('score-percentage').textContent = `${percentage}%`;
   document.getElementById('execution-badge').textContent = `${completedCount} / ${total} Done`;
@@ -715,6 +790,104 @@ function completeProtocolAndClose() {
 }
 
 // =====================================================================
+// HISTORY & 7-DAY REVIEW MODAL LOGIC
+// =====================================================================
+function openHistoryModal() {
+  renderHistoryModal();
+  const modal = document.getElementById('history-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeHistoryModal() {
+  const modal = document.getElementById('history-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function renderHistoryModal() {
+  const summaryEl = document.getElementById('weekly-review-summary');
+  const logEl = document.getElementById('history-log-container');
+  if (!summaryEl || !logEl) return;
+
+  const recentSeven = state.history.slice(0, 7);
+  const avgScore = recentSeven.length === 0
+    ? 0
+    : Math.round(recentSeven.reduce((acc, item) => acc + item.scorePct, 0) / recentSeven.length);
+  const activeDays = recentSeven.filter(item => item.completedCount > 0).length;
+  const totalPeak = recentSeven.reduce((acc, item) => acc + item.peakCount, 0);
+  const totalMvs = recentSeven.reduce((acc, item) => acc + item.mvsCount, 0);
+
+  summaryEl.innerHTML = `
+    <div class="bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl p-3.5">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">7-Day Avg Score</div>
+      <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">${avgScore}%</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Across ${recentSeven.length} logged ${recentSeven.length === 1 ? 'day' : 'days'}</div>
+    </div>
+    <div class="bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl p-3.5">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Floor Days</div>
+      <div class="text-2xl font-extrabold font-mono text-amber-500 mt-1">${activeDays} / ${recentSeven.length || 7}</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Days with ≥1 habit done</div>
+    </div>
+    <div class="bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl p-3.5">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">7-Day Wins Split</div>
+      <div class="text-lg font-extrabold font-mono mt-1.5">
+        <span class="text-emerald-600 dark:text-emerald-400">${totalPeak}P</span>
+        <span class="text-slate-400 mx-1">/</span>
+        <span class="text-amber-500">${totalMvs} MVS</span>
+      </div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Peak vs. floor completions</div>
+    </div>
+  `;
+
+  if (state.history.length === 0) {
+    logEl.innerHTML = `
+      <div class="py-10 text-center text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-charcoal-850/60 rounded-xl border border-dashed border-slate-200 dark:border-charcoal-700">
+        No daily snapshots logged yet. Complete today's standards and click <strong>Reset Day</strong> (or roll over to a new calendar date) to record your first entry.
+      </div>
+    `;
+    return;
+  }
+
+  logEl.innerHTML = state.history.slice(0, 14).map(entry => `
+    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold font-mono">${escapeHTML(entry.date)}</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">
+            ${entry.scorePct}% Score
+          </span>
+          <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            ${entry.completedCount}/${entry.totalCount} (${entry.peakCount} Peak · ${entry.mvsCount} MVS)
+          </span>
+        </div>
+        <span class="text-[11px] font-mono text-amber-500 font-semibold">
+          Streak: ${entry.streakAfter}d
+        </span>
+      </div>
+      ${entry.dailyMission ? `
+        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5">
+          <span class="font-semibold text-slate-500 dark:text-slate-400">Top 1:</span> ${escapeHTML(entry.dailyMission)}
+        </p>
+      ` : ''}
+      ${entry.frictionNote ? `
+        <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+          <span class="font-semibold">Friction:</span> ${escapeHTML(entry.frictionNote)}
+        </p>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+function clearHistoryLog() {
+  if (state.history.length === 0) return;
+  state.history = [];
+  saveState();
+  renderAll();
+  showToast('History log cleared.', 'slate');
+}
+
+// =====================================================================
 // NEW DAY RESET MODAL LOGIC
 // =====================================================================
 function openConfirmResetModal() {
@@ -731,9 +904,11 @@ function closeConfirmResetModal() {
 
 function executeNewDayReset() {
   const hadAnyCompleted = state.habits.some(h => h.completed);
-  if (hadAnyCompleted) {
-    state.streak += 1;
-  }
+  const nextStreak = hadAnyCompleted ? state.streak + 1 : state.streak;
+
+  recordHistorySnapshot(state.lastDay || todayKey(), nextStreak);
+
+  state.streak = nextStreak;
   state.habits.forEach(h => {
     h.completed = false;
   });
@@ -744,8 +919,8 @@ function executeNewDayReset() {
   closeConfirmResetModal();
   showToast(
     hadAnyCompleted 
-      ? `Day banked! Streak is now ${state.streak} days. Fresh slate ready.` 
-      : 'New day initialized. Win the morning anchor.',
+      ? `Day banked & logged! Streak is now ${state.streak} days. Fresh slate ready.` 
+      : 'Day logged & reset. Fresh slate ready — win the morning anchor.',
     'emerald'
   );
 }
@@ -757,7 +932,8 @@ function bindModalBackdropAndEscape() {
   const modalClosers = [
     { id: 'habit-modal', close: closeHabitModal },
     { id: 'protocol-modal', close: closeResetProtocolModal },
-    { id: 'confirm-reset-modal', close: closeConfirmResetModal }
+    { id: 'confirm-reset-modal', close: closeConfirmResetModal },
+    { id: 'history-modal', close: closeHistoryModal }
   ];
 
   modalClosers.forEach(({ id, close }) => {
@@ -766,154 +942,3 @@ function bindModalBackdropAndEscape() {
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) {
         close();
-      }
-    });
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    modalClosers.forEach(({ id, close }) => {
-      const overlay = document.getElementById(id);
-      if (overlay && !overlay.classList.contains('hidden')) {
-        close();
-      }
-    });
-  });
-}
-
-// =====================================================================
-// BACKUP: EXPORT / IMPORT + NEW-DAY DETECTION
-// Data lives in this browser only (localStorage). Export monthly.
-// =====================================================================
-function todayKey() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-
-function checkNewDay({ silentRender = false } = {}) {
-  const today = todayKey();
-  if (!state.lastDay) {
-    state.lastDay = today;
-    saveState();
-    return;
-  }
-  if (state.lastDay !== today) {
-    // New calendar day: fresh slate & reset filter, do NOT auto-bank a streak.
-    state.habits.forEach(h => { h.completed = false; });
-    state.filter = 'all';
-    state.lastDay = today;
-    saveState();
-    if (!silentRender) {
-      renderAll();
-    }
-    showToast('New day detected. Fresh slate ready — streak banks only when you tap Reset Day.', 'amber');
-  }
-}
-
-function exportState() {
-  try {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'discipline-equals-freedom-backup-' + todayKey() + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('Backup downloaded. Keep it somewhere safe.', 'emerald');
-  } catch (err) {
-    console.error(err);
-    showToast('Export failed in this browser.', 'amber');
-  }
-}
-
-function importState(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.habits)) {
-        throw new Error('Invalid backup file');
-      }
-      state = sanitizeState(parsed, state);
-      state.lastDay = state.lastDay || todayKey();
-      saveState();
-      renderAll();
-      showToast('Backup restored.', 'emerald');
-    } catch (err) {
-      console.error(err);
-      showToast('That file is not a valid tracker backup.', 'amber');
-    }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
-}
-
-// =====================================================================
-// UTILITIES (Toast Notifications & HTML Escaping)
-// =====================================================================
-function showToast(message, color = 'emerald', options = {}) {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  const { actionLabel, onAction } = options;
-
-  const borderClass = color === 'amber'
-    ? 'border-amber-500/40 bg-charcoal-900 text-amber-300'
-    : color === 'emerald'
-      ? 'border-emerald-500/40 bg-charcoal-900 text-emerald-300'
-      : 'border-slate-600 bg-charcoal-900 text-slate-200';
-
-  const dotClass = color === 'amber'
-    ? 'bg-amber-400'
-    : color === 'emerald'
-      ? 'bg-emerald-400'
-      : 'bg-slate-400';
-
-  toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${borderClass}`;
-  toast.innerHTML = `
-    <span class="w-2 h-2 rounded-full flex-shrink-0 ${dotClass}"></span>
-    <span class="flex-1">${escapeHTML(message)}</span>
-  `;
-
-  if (actionLabel && typeof onAction === 'function') {
-    const actionBtn = document.createElement('button');
-    actionBtn.type = 'button';
-    actionBtn.textContent = actionLabel;
-    actionBtn.className = 'ml-1 px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white font-semibold transition';
-    actionBtn.addEventListener('click', () => {
-      onAction();
-      toast.remove();
-    });
-    toast.appendChild(actionBtn);
-  }
-
-  container.appendChild(toast);
-  requestAnimationFrame(() => {
-    toast.classList.remove('translate-y-2', 'opacity-0');
-  });
-
-  const duration = actionLabel ? 5000 : 3000;
-  setTimeout(() => {
-    if (!toast.isConnected) return;
-    toast.classList.add('opacity-0', 'translate-y-2');
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
-}
-
-function escapeHTML(str) {
-  if (str === null || str === undefined) return '';
-  return String(str).replace(/[&<>"']/g, match => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[match]));
-}
-
-function escapeAttr(str) {
-  return escapeHTML(str);
-}
