@@ -1,87 +1,32 @@
-# Discipline-Equals-Freedom-Tracker
+# Discipline = Freedom · Daily Command & Habit Tracker
 
-## Discipline = Freedom | Daily Command & Habit Tracker
+A minimal, local-first **Behavioral Operating System (BOS)** companion tracker built for daily execution, tough-day floors, and fast recovery after a slip[cite: 2, 3]. Designed to protect your daily standard without turning habit tracking into a full-time project[cite: 2].
 
-A single-file, zero-dependency daily execution dashboard and habit tracker built on the core philosophy that consistency beats intensity. Designed to help you maintain self-command through structured daily pillars, tiered execution standards, and an emergency course-correction protocol.
+## Key Features
 
-Core Philosophy
+* **Peak vs. Minimum Viable Standard (MVS):** Every habit includes a full **Peak** target and a tough-day **Min Viable (MVS)** floor so you never hit zero[cite: 2, 3]. Switch standards per habit or toggle **Degraded Mode** to move all habits to MVS at once[cite: 2, 3].
+* **Weighted Daily Execution Score:** Completed **Peak** habits contribute `1.0` weight and **MVS** habits contribute `0.75` weight toward your daily execution percentage and progress bar[cite: 3].
+* **Consistency Streak & Primary Objective:** Track your unbroken streak, manually bank days with **+ Bank Day**, advance the streak on **Reset Day** when at least one habit is completed, and keep your `#1` daily objective front and center[cite: 2, 3].
+* **Four Habit Pillars & Filtering:** Organize habits across **1. The Morning Anchor**, **2. The Execution Block**, **3. The Evening Shutdown**, and **4. Core Non-Negotiables**[cite: 2, 3]. Filter by *All Pillars*, *Remaining*, or *Executed*, and add, edit, or delete habits (with an **Undo** toast on delete)[cite: 2, 3].
+* **60-Second Bad-Day Card (Runbook B):** Open the **Bad-Day Runbook** modal for a 4-step stabilization checklist, one-click switch to the MVS floor, and an optional friction diagnostic note[cite: 2, 3].
+* **Automatic Day Rollover & JSON Backup:** Automatically clears daily completions and resets the active filter when the local calendar date (`YYYY-MM-DD`) changes without auto-banking a streak, and supports exporting/importing JSON backups[cite: 2, 3].
+* **Dark / Light Theme:** Toggle between dark mode (default) and light mode, persisted locally[cite: 2, 3].
 
-Most habit trackers rely on an "all-or-nothing" binary system. When a busy or chaotic day disrupts your routine, a broken streak often leads to abandoning the system entirely.
+## Privacy & Data Storage
 
-This tracker solves that through two foundational mechanics:
+* **100% Local-First:** All tracker data is stored in your browser's `localStorage` under `discipline_freedom_tracker_v1`[cite: 2, 3]. There are no accounts, backends, or data analytics[cite: 2].
+* **Third-Party Assets:** Tailwind CSS and Google Fonts (`Inter` and `JetBrains Mono`) are loaded from external CDNs[cite: 2].
+* **Backups:** Because data lives in this browser only, export a JSON backup regularly (recommended monthly)[cite: 2, 3]. For an offline fallback, use *Appendix C (Daily Operating Dashboard)* in the companion book[cite: 2].
 
-Peak vs. Minimum Viable Standard (MVS): Every habit has a Peak Standard (optimal execution) and a Minimum Viable Standard (your tough-day floor). On difficult days, toggling a habit to Min Viable ensures you never hit zero—preserving your momentum, identity, and consistency streak.
+## Project Structure
 
-Never Miss Twice (Off-Day Protocol): Built-in emergency recovery checklist to acknowledge slip-ups without shame, diagnose friction points, and immediately execute a 5-minute win.
+* `index.html` — Page layout, modals, Tailwind configuration, and UI structure[cite: 2].
+* `index.css` — Custom scrollbar styling and card transition rules[cite: 1].
+* `script.js` — State management, `localStorage` persistence and sanitization, scoring, streak/day rollover, modals, and JSON export/import[cite: 3].
 
-Features
+## Running Locally
 
-4-Pillar Daily Architecture:
+No build step or package installation is required:
 
-The Morning Anchor: Zero-input routines to protect focus before external demands begin.
-
-The Execution Block: Single-tasked deep work during peak cognitive hours.
-
-The Evening Shutdown: Environment staging and digital sunset protocols.
-
-Core Non-Negotiables: Foundational habits (e.g., physical training) that build long-term discipline.
-
-Weighted Daily Discipline Score: Real-time execution progress bar distinguishing between Peak completions (100% weight) and Minimum Viable completions (75% weight).
-
-Consistency Streak & Primary Objective: Track unbroken days and pin your #1 non-negotiable daily win at the top of your command center.
-
-Slip-Up & Off-Day Reset Protocol: Interactive 4-step course-correction modal with a friction diagnostic log.
-
-Full CRUD Habit Management: Add, edit, delete, and filter habits (All Pillars, Remaining, Executed) across any pillar with custom time blocks.
-
-100% Local & Private: All state, streaks, custom habits, and theme preferences persist automatically in your browser's localStorage (discipline_freedom_tracker_v1). No accounts, servers, or tracking.
-
-Dark & Light Mode: Sleek, high-contrast charcoal dark mode by default with an instant toggle to light mode.
-
-Getting Started
-
-Because the entire application is self-contained in a single HTML file (discipline_freedom_tracker.html), no build step, package manager, or server is required.
-
-Option 1: Open Directly in Browser
-
-Download discipline_freedom_tracker.html.
-
-Double-click the file to open it in any modern web browser (Chrome, Firefox, Safari, Edge).
-
-Bookmark the tab to use it as your daily start page.
-
-Option 2: Run via Local Development Server
-
-If you prefer serving it locally (e.g., with Python or Node):
-
-# Using Python 3
-python3 -m http.server 8080
-
-# Then open http://localhost:8080/discipline_freedom_tracker.html
-
-
-Daily Workflow
-
-Set Your Primary Objective: Define your #1 non-negotiable target in the Primary Objective card.
-
-Execute Your Pillars: Check off habits as you move through your Morning Anchor, Execution Block, and Evening Shutdown.
-
-Adapt on Tough Days: If energy or time is low, switch a habit's toggle from Peak to Min Viable and complete the floor standard to protect your streak.
-
-Course-Correct Immediately: If you fall off track, click Off-Day Protocol in the top header to run through the 4-step reset checklist.
-
-Bank Your Day: At the start of a new day, click Reset Day. If you completed at least one standard the previous day, your streak automatically advances by +1.
-
-Tech Stack
-
-HTML5 (Semantic single-file architecture)
-
-Tailwind CSS (Loaded via CDN with custom charcoal dark palette)
-
-Vanilla JavaScript (ES6+) (State management, localStorage persistence, and dynamic DOM rendering)
-
-Google Fonts (Inter & JetBrains Mono)
-
-Data & Privacy
-
-All data is stored locally on your device under the localStorage key discipline_freedom_tracker_v1. Clearing your browser's site data will reset your habits and streak back to the default starter template.
+1. Clone or download the repository (`index.html`, `index.css`, and `script.js`)[cite: 1, 2, 3].
+2. Open `index.html` in any modern web browser, or serve the folder with a local static server (for example, `python3 -m http.server`).
