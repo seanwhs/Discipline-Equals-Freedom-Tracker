@@ -33,26 +33,7 @@
       }
     }
   </script>
-  <style>
-    /* Custom subtle scrollbars and smooth transitions */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 9999px;
-    }
-    .dark ::-webkit-scrollbar-thumb {
-      background: rgba(71, 85, 105, 0.5);
-    }
-    .habit-card-transition {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-  </style>
+  <link rel="stylesheet" href="index.css">
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-charcoal-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-emerald-500/30">
 
@@ -88,6 +69,15 @@
           <span id="degraded-label">Degraded Mode: Off</span>
         </button>
 
+        <!-- History & 7-Day Review Trigger -->
+        <button onclick="openHistoryModal()" id="history-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-charcoal-700 hover:border-emerald-500/50 transition active:scale-95" title="View 7-day execution review and daily history log">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>History & Review</span>
+          <span id="history-count-badge" class="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-charcoal-800 text-slate-600 dark:text-slate-300">0d</span>
+        </button>
+
         <!-- Bad-Day Runbook (SEV-1) Trigger -->
         <button onclick="openResetProtocolModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -97,14 +87,14 @@
         </button>
 
         <!-- Reset Day Button -->
-        <button onclick="openConfirmResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition active:scale-95" title="Start a fresh day and log streak">
+        <button onclick="openConfirmResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition active:scale-95" title="Log today, advance streak if active, and start a fresh day">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
           </svg>
           <span>Reset Day</span>
         </button>
 
-                <!-- Export / Import Backup -->
+        <!-- Export / Import Backup -->
         <button onclick="exportState()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition active:scale-95" title="Download a backup JSON file of your tracker data">
           <span>Export Backup</span>
         </button>
@@ -113,7 +103,7 @@
         </button>
         <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="importState(event)" />
 
-<!-- Dark / Light Mode Toggle -->
+        <!-- Dark / Light Mode Toggle -->
         <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 rounded-xl bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition active:scale-95" aria-label="Toggle Dark/Light Theme">
           <!-- Sun Icon (shown in dark mode) -->
           <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -208,7 +198,7 @@
       </button>
     </div>
 
-    <!-- 3-Pillar Architecture + Custom Non-Negotiables Container -->
+    <!-- 4-Pillar Architecture Container -->
     <main id="pillars-container" class="space-y-6">
       <!-- Dynamically populated by JS -->
     </main>
@@ -241,11 +231,11 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: ADD / EDIT HABIT & TIME BLOCK                                -->
   <!-- ===================================================================== -->
-  <div id="habit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <div id="habit-modal" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl transform transition-all">
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-charcoal-800">
         <h2 id="habit-modal-title" class="text-lg font-bold">Add Custom Habit</h2>
-        <button onclick="closeHabitModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800">
+        <button onclick="closeHabitModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800" aria-label="Close modal">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -259,10 +249,10 @@
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Pillar / Category</label>
             <select id="habit-pillar" required class="w-full bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="morning">1. Morning Anchor</option>
-              <option value="execution">2. Execution Block</option>
-              <option value="shutdown">3. Evening Shutdown</option>
-              <option value="custom">4. Core Non-Negotiables</option>
+              <option value="morning">1. The Morning Anchor</option>
+              <option value="execution">2. The Execution Block</option>
+              <option value="custom">3. 4. Core Non-Negotiables</option>
+              <option value="shutdown">4. The Evening Shutdown</option>
             </select>
           </div>
 
@@ -274,7 +264,7 @@
 
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Habit / Protocol Title</label>
-          <input type="text" id="habit-title" placeholder="e.g., Deep Work Sprint (Zero Distractions)" required class="w-full bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input type="text" id="habit-title" placeholder="e.g., Deep Work & Build Block" required class="w-full bg-slate-50 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
@@ -282,7 +272,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             Peak Standard (Full Execution)
           </label>
-          <input type="text" id="habit-peak" placeholder="e.g., 90 minutes uninterrupted work, phone in another room" required class="w-full bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input type="text" id="habit-peak" placeholder="e.g., 90m uninterrupted work on Top 1 Objective; phone out of reach" required class="w-full bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
@@ -290,7 +280,7 @@
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             Minimum Viable Standard (Tough-Day Floor)
           </label>
-          <input type="text" id="habit-mvs" placeholder="e.g., 15 minutes focused work on #1 task (Never hit zero)" required class="w-full bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <input type="text" id="habit-mvs" placeholder="e.g., 20m focused sprint on Top 1 Objective with notifications silenced" required class="w-full bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
         </div>
 
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-charcoal-800">
@@ -308,7 +298,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: SLIP-UP / OFF-DAY RESET PROTOCOL                             -->
   <!-- ===================================================================== -->
-  <div id="protocol-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <div id="protocol-modal" role="dialog" aria-modal="true" aria-labelledby="protocol-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-start justify-between pb-4 border-b border-slate-200 dark:border-charcoal-800">
         <div>
@@ -323,12 +313,12 @@
               Switch All to MVS Floor
             </button>
           </div>
-          <h2 class="text-xl font-extrabold mt-1">60-Second Bad-Day Card</h2>
+          <h2 id="protocol-modal-title" class="text-xl font-extrabold mt-1">60-Second Bad-Day Card</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Never miss twice. A slip is an event, not your identity. Run this 4-step stabilization sequence to protect your floor.
           </p>
         </div>
-        <button onclick="closeResetProtocolModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800">
+        <button onclick="closeResetProtocolModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800" aria-label="Close modal">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -360,11 +350,11 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: CONFIRM NEW DAY RESET                                        -->
   <!-- ===================================================================== -->
-  <div id="confirm-reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <div id="confirm-reset-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-bold">Start a Fresh Day?</h3>
+      <h3 id="confirm-reset-title" class="text-lg font-bold">Start a Fresh Day?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will uncheck all habits for the new day. If you completed at least one habit today, your consistency streak will automatically advance by +1 day.
+        This saves today's execution snapshot to your History Log and unchecks all habits for the new day. If you completed at least one habit today, your consistency streak will advance by +1 day.
       </p>
       <div class="flex items-center justify-end gap-2.5 mt-6">
         <button onclick="closeConfirmResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-charcoal-800">
@@ -378,758 +368,48 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (LocalStorage, State Management, Rendering)         -->
+  <!-- MODAL 4: HISTORY & 7-DAY REVIEW                                       -->
   <!-- ===================================================================== -->
-  <script>
-    // Storage Keys
-    const STORAGE_KEY = 'discipline_freedom_tracker_v1';
-
-    // Pillar Definitions
-    const PILLARS = [
-      {
-        id: 'morning',
-        title: '1. The Morning Anchor',
-        subtitle: 'Zero input before output. Protect your focus before the world makes demands.',
-        badgeColor: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-      },
-      {
-        id: 'execution',
-        title: '2. The Execution Block',
-        subtitle: 'Single-tasked deep work during peak cognitive hours.',
-        badgeColor: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20'
-      },
-      {
-        id: 'shutdown',
-        title: '3. The Evening Shutdown',
-        subtitle: 'Review, stage tomorrow’s environment, and disconnect cleanly.',
-        badgeColor: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20'
-      },
-      {
-        id: 'custom',
-        title: '4. Core Non-Negotiables',
-        subtitle: 'Daily standards that forge long-term self-command.',
-        badgeColor: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
-      }
-    ];
-
-    // Default Starter Habits
-    const DEFAULT_HABITS = [
-      {
-        id: 'h-1',
-        pillar: 'morning',
-        time: '06:30 – 07:15',
-        title: 'Zero-Input Morning Activation',
-        peak: 'Wake on first alarm, 500ml water, 15m sunlight walk/mobility — zero phone',
-        mvs: 'No snooze, drink 1 glass of water, 2 mins stretching before touching phone',
-        mode: 'peak', // 'peak' or 'mvs'
-        completed: false
-      },
-      {
-        id: 'h-2',
-        pillar: 'execution',
-        time: '07:30 – 09:00',
-        title: '90-Minute Deep Work Block',
-        peak: '90 mins uninterrupted single-tasking on #1 priority (phone in other room)',
-        mvs: '20 mins timer on #1 priority with notifications silenced',
-        mode: 'peak',
-        completed: false
-      },
-      {
-        id: 'h-3',
-        pillar: 'custom',
-        time: '17:00 – 18:00',
-        title: 'Physical Training & Stress Reset',
-        peak: '45–60 min strength training or Zone 2 run',
-        mvs: '10-minute brisk walk or 25 pushups + squats (never hit zero)',
-        mode: 'peak',
-        completed: false
-      },
-      {
-        id: 'h-4',
-        pillar: 'shutdown',
-        time: '21:30 – 22:00',
-        title: 'Environment Stage & Digital Sunset',
-        peak: 'Write tomorrow’s Top 3, stage clothes/workspace, phone docked outside bedroom',
-        mvs: 'Write #1 priority for tomorrow on sticky note & put phone on airplane mode',
-        mode: 'peak',
-        completed: false
-      }
-    ];
-
-    // Default Slip-Up Reset Protocol Checklist
-    const DEFAULT_PROTOCOL_STEPS = [
-      {
-        id: 'p-1',
-        title: '1. Acknowledge Without Shame',
-        desc: 'Separate emotion from execution. Guilt wastes energy; treat the slip strictly as objective data.',
-        checked: false
-      },
-      {
-        id: 'p-2',
-        title: '2. Identify the Friction Point',
-        desc: 'Pinpoint the exact trigger or environment flaw that broke your cadence.',
-        checked: false
-      },
-      {
-        id: 'p-3',
-        title: '3. Execute Next 5-Minute Win',
-        desc: 'Pick any remaining habit, switch it to Minimum Viable Standard, and execute for 5 minutes right now.',
-        checked: false
-      },
-      {
-        id: 'p-4',
-        title: '4. Stage Tonight’s Shutdown',
-        desc: 'Lay out tomorrow morning’s gear/water now so tomorrow starts on rails.',
-        checked: false
-      }
-    ];
-
-    // Application State
-    let state = {
-      theme: 'dark',
-      streak: 1,
-      dailyMission: '',
-      filter: 'all',
-      habits: [],
-      protocolSteps: [],
-      protocolNote: '',
-      lastDay: ''
-    };
-
-    // Initialize App on Load
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      applyTheme();
-      renderDate();
-      renderAll();
-      checkNewDay();
-    });
-
-    // Load from LocalStorage safely
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state = {
-            ...state,
-            ...parsed,
-            habits: Array.isArray(parsed.habits) && parsed.habits.length > 0 ? parsed.habits : DEFAULT_HABITS,
-            protocolSteps: Array.isArray(parsed.protocolSteps) && parsed.protocolSteps.length > 0 ? parsed.protocolSteps : DEFAULT_PROTOCOL_STEPS
-          };
-        } else {
-          state.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-          state.protocolSteps = JSON.parse(JSON.stringify(DEFAULT_PROTOCOL_STEPS));
-        }
-      } catch (err) {
-        console.error('Error loading saved state:', err);
-        state.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-        state.protocolSteps = JSON.parse(JSON.stringify(DEFAULT_PROTOCOL_STEPS));
-      }
-    }
-
-    // Save to LocalStorage
-    function saveState() {
-      if (!state.lastDay) state.lastDay = todayKey();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Error saving state:', err);
-      }
-    }
-
-    // Render Current Date
-    function renderDate() {
-      const now = new Date();
-      const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
-      document.getElementById('current-date-display').textContent = now.toLocaleDateString(undefined, options).toUpperCase();
-    }
-
-    // Theme Management
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState();
-    }
-
-    function applyTheme() {
-      const htmlEl = document.documentElement;
-      if (state.theme === 'dark') {
-        htmlEl.classList.add('dark');
-      } else {
-        htmlEl.classList.remove('dark');
-      }
-    }
-
-    // Master Render Function
-    function renderAll() {
-      document.getElementById('daily-mission-input').value = state.dailyMission || '';
-      document.getElementById('streak-count').textContent = state.streak;
-      document.getElementById('protocol-friction-note').value = state.protocolNote || '';
-      
-      updateDegradedModeButton();
-      updateFilterButtons();
-      renderMetrics();
-      renderPillars();
-      renderProtocolSteps();
-    }
-
-    // Degraded Mode (All Habits -> MVS Floor) Controls
-    function isDegradedModeActive() {
-      return state.habits.length > 0 && state.habits.every(h => h.mode === 'mvs');
-    }
-
-    function updateDegradedModeButton() {
-      const btn = document.getElementById('degraded-mode-btn');
-      const dot = document.getElementById('degraded-dot');
-      const label = document.getElementById('degraded-label');
-      if (!btn) return;
-
-      const active = isDegradedModeActive();
-      if (active) {
-        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition active:scale-95';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-        label.textContent = 'Degraded Mode: ON (MVS)';
-      } else {
-        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:border-amber-500/50 transition active:scale-95';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = 'Degraded Mode: Off';
-      }
-    }
-
-    function toggleDegradedMode() {
-      const targetMode = isDegradedModeActive() ? 'peak' : 'mvs';
-      state.habits.forEach(h => {
-        h.mode = targetMode;
-      });
-      saveState();
-      renderAll();
-      showToast(
-        targetMode === 'mvs'
-          ? 'Degraded Mode ON: All standards scaled to Minimum Viable floor.'
-          : 'Peak Mode restored: All standards set to full execution.',
-        targetMode === 'mvs' ? 'amber' : 'emerald'
-      );
-    }
-
-    function activateDegradedFromModal() {
-      state.habits.forEach(h => {
-        h.mode = 'mvs';
-      });
-      saveState();
-      renderAll();
-      showToast('All habits switched to Minimum Viable Standard (MVS).', 'amber');
-    }
-
-    // Render Score, Progress Bars, and Execution Counts
-    function renderMetrics() {
-      const total = state.habits.length;
-      const completedHabits = state.habits.filter(h => h.completed);
-      const peakCompleted = completedHabits.filter(h => h.mode === 'peak').length;
-      const mvsCompleted = completedHabits.filter(h => h.mode === 'mvs').length;
-      const completedCount = completedHabits.length;
-
-      // Calculate weighted discipline score: Peak = 100% weight, MVS = 75% weight (so MVS still rewards showing up!)
-      let rawPoints = 0;
-      state.habits.forEach(h => {
-        if (h.completed) {
-          rawPoints += (h.mode === 'peak' ? 1 : 0.75);
-        }
-      });
-
-      const percentage = total === 0 ? 0 : Math.round((rawPoints / total) * 100);
-      const peakWidth = total === 0 ? 0 : (peakCompleted / total) * 100;
-      const mvsWidth = total === 0 ? 0 : (mvsCompleted / total) * 100;
-
-      document.getElementById('score-percentage').textContent = `${percentage}%`;
-      document.getElementById('execution-badge').textContent = `${completedCount} / ${total} Done`;
-      document.getElementById('progress-bar-peak').style.width = `${peakWidth}%`;
-      document.getElementById('progress-bar-mvs').style.width = `${mvsWidth}%`;
-
-      const subtextEl = document.getElementById('score-subtext');
-      if (total === 0) {
-        subtextEl.textContent = 'Add a habit to begin';
-      } else if (completedCount === total && peakCompleted === total) {
-        subtextEl.textContent = '100% Peak Command Achieved';
-      } else if (completedCount === total) {
-        subtextEl.textContent = 'All standards held — streak protected';
-      } else if (completedCount > 0) {
-        subtextEl.textContent = `${peakCompleted} Peak · ${mvsCompleted} Min Viable`;
-      } else {
-        subtextEl.textContent = 'Win the next decision';
-      }
-    }
-
-    // Render Pillars & Habits
-    function renderPillars() {
-      const container = document.getElementById('pillars-container');
-      container.innerHTML = '';
-
-      PILLARS.forEach(pillar => {
-        // Filter habits belonging to this pillar
-        let pillarHabits = state.habits.filter(h => h.pillar === pillar.id);
-
-        if (state.filter === 'pending') {
-          pillarHabits = pillarHabits.filter(h => !h.completed);
-        } else if (state.filter === 'completed') {
-          pillarHabits = pillarHabits.filter(h => h.completed);
-        }
-
-        // Build Pillar Card
-        const section = document.createElement('section');
-        section.className = 'bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-800 rounded-2xl p-5 sm:p-6 shadow-sm';
-
-        // Header
-        const headerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-charcoal-800">
-            <div>
-              <div class="flex items-center gap-2.5">
-                <h2 class="text-base sm:text-lg font-bold tracking-tight">${pillar.title}</h2>
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ${pillar.badgeColor}">
-                  ${pillarHabits.length} ${pillarHabits.length === 1 ? 'item' : 'items'}
-                </span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${pillar.subtitle}</p>
-            </div>
-            <button onclick="openHabitModal(null, '${pillar.id}')" class="self-start sm:self-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-emerald-500/10 transition">
-              <span>+ Add to Pillar</span>
-            </button>
-          </div>
-        `;
-
-        // Habits List
-        let habitsHTML = '';
-        if (pillarHabits.length === 0) {
-          habitsHTML = `
-            <div class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
-              No habits in this view. Click "+ Add to Pillar" to define a standard.
-            </div>
-          `;
-        } else {
-          habitsHTML = `<div class="divide-y divide-slate-100 dark:divide-charcoal-800 mt-2">`;
-          pillarHabits.forEach(habit => {
-            const isPeak = habit.mode === 'peak';
-            const activeDescription = isPeak ? habit.peak : habit.mvs;
-            const checkBg = habit.completed
-              ? (isPeak ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-amber-500 border-amber-500 text-charcoal-950')
-              : 'border-slate-300 dark:border-charcoal-600 hover:border-emerald-500';
-
-            habitsHTML += `
-              <div class="py-4 first:pt-2 last:pb-1 flex flex-col md:flex-row md:items-center justify-between gap-4 habit-card-transition ${habit.completed ? 'opacity-80' : ''}">
-                <!-- Left: Checkbox + Info -->
-                <div class="flex items-start gap-3.5 flex-1">
-                  <button 
-                    onclick="toggleHabitComplete('${habit.id}')" 
-                    class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 transition active:scale-90 ${checkBg}"
-                    aria-label="Mark habit complete"
-                  >
-                    ${habit.completed ? `
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                      </svg>
-                    ` : ''}
-                  </button>
-
-                  <div class="flex-1 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-charcoal-800 text-slate-600 dark:text-slate-300">
-                        ${escapeHTML(habit.time)}
-                      </span>
-                      <h3 class="text-sm sm:text-base font-bold ${habit.completed ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
-                        ${escapeHTML(habit.title)}
-                      </h3>
-                    </div>
-                    <p class="text-xs sm:text-sm mt-1.5 ${isPeak ? 'text-slate-600 dark:text-slate-300' : 'text-amber-700 dark:text-amber-300 font-medium'}">
-                      <span class="font-semibold uppercase text-[10px] tracking-wider mr-1 ${isPeak ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
-                        [${isPeak ? 'Peak' : 'MVS Floor'}]
-                      </span>
-                      ${escapeHTML(activeDescription)}
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Right: Peak vs MVS Toggle + Edit/Delete -->
-                <div class="flex items-center justify-between md:justify-end gap-2 pl-9 md:pl-0">
-                  <!-- Standard Toggle Pill -->
-                  <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-charcoal-850 border border-slate-200 dark:border-charcoal-700">
-                    <button 
-                      onclick="setHabitMode('${habit.id}', 'peak')" 
-                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isPeak ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}"
-                      title="Full Peak Standard"
-                    >
-                      Peak
-                    </button>
-                    <button 
-                      onclick="setHabitMode('${habit.id}', 'mvs')" 
-                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${!isPeak ? 'bg-amber-500 text-charcoal-950 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}"
-                      title="Minimum Viable Standard (For tough days)"
-                    >
-                      Min Viable
-                    </button>
-                  </div>
-
-                  <!-- Edit & Delete Buttons -->
-                  <div class="flex items-center gap-1">
-                    <button onclick="openHabitModal('${habit.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition" title="Edit Habit">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
-                      </svg>
-                    </button>
-                    <button onclick="deleteHabit('${habit.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="Delete Habit">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `;
-          });
-          habitsHTML += `</div>`;
-        }
-
-        section.innerHTML = headerHTML + habitsHTML;
-        container.appendChild(section);
-      });
-    }
-
-    // Toggle Habit Completion
-    function toggleHabitComplete(id) {
-      const habit = state.habits.find(h => h.id === id);
-      if (!habit) return;
-      habit.completed = !habit.completed;
-      saveState();
-      renderMetrics();
-      renderPillars();
-
-      if (habit.completed) {
-        const msg = habit.mode === 'peak'
-          ? `Peak standard executed: "${habit.title}"`
-          : `Minimum Viable Standard held: "${habit.title}" — Never zero!`;
-        showToast(msg, habit.mode === 'peak' ? 'emerald' : 'amber');
-      }
-    }
-
-    // Switch between 'peak' and 'mvs'
-    function setHabitMode(id, mode) {
-      const habit = state.habits.find(h => h.id === id);
-      if (!habit || habit.mode === mode) return;
-      habit.mode = mode;
-      saveState();
-      updateDegradedModeButton();
-      renderMetrics();
-      renderPillars();
-    }
-
-    // Filter Controls
-    function setFilter(filter) {
-      state.filter = filter;
-      saveState();
-      updateFilterButtons();
-      renderPillars();
-    }
-
-    function updateFilterButtons() {
-      ['all', 'pending', 'completed'].forEach(f => {
-        const btn = document.getElementById(`filter-${f}`);
-        if (state.filter === f) {
-          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-charcoal-950 transition';
-        } else {
-          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-charcoal-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-charcoal-700 hover:bg-slate-100 dark:hover:bg-charcoal-800 transition';
-        }
-      });
-    }
-
-    // Save Daily Primary Objective
-    function saveDailyMission(val) {
-      state.dailyMission = val.trim();
-      saveState();
-      showToast('Primary daily objective updated', 'emerald');
-    }
-
-    // Adjust Streak
-    function adjustStreak(delta) {
-      state.streak = Math.max(0, state.streak + delta);
-      saveState();
-      document.getElementById('streak-count').textContent = state.streak;
-      showToast(`Streak updated: ${state.streak} days unbroken`, 'amber');
-    }
-
-    // =====================================================================
-    // ADD / EDIT HABIT MODAL LOGIC
-    // =====================================================================
-    function openHabitModal(habitId = null, defaultPillar = 'morning') {
-      const modal = document.getElementById('habit-modal');
-      const form = document.getElementById('habit-form');
-      form.reset();
-
-      if (habitId) {
-        const habit = state.habits.find(h => h.id === habitId);
-        if (!habit) return;
-        document.getElementById('habit-modal-title').textContent = 'Edit Standard & Time Block';
-        document.getElementById('habit-id').value = habit.id;
-        document.getElementById('habit-pillar').value = habit.pillar;
-        document.getElementById('habit-time').value = habit.time;
-        document.getElementById('habit-title').value = habit.title;
-        document.getElementById('habit-peak').value = habit.peak;
-        document.getElementById('habit-mvs').value = habit.mvs;
-      } else {
-        document.getElementById('habit-modal-title').textContent = 'Add Custom Standard';
-        document.getElementById('habit-id').value = '';
-        document.getElementById('habit-pillar').value = defaultPillar;
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeHabitModal() {
-      const modal = document.getElementById('habit-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleHabitSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('habit-id').value;
-      const pillar = document.getElementById('habit-pillar').value;
-      const time = document.getElementById('habit-time').value.trim();
-      const title = document.getElementById('habit-title').value.trim();
-      const peak = document.getElementById('habit-peak').value.trim();
-      const mvs = document.getElementById('habit-mvs').value.trim();
-
-      if (id) {
-        const idx = state.habits.findIndex(h => h.id === id);
-        if (idx !== -1) {
-          state.habits[idx] = { ...state.habits[idx], pillar, time, title, peak, mvs };
-          showToast('Standard updated', 'emerald');
-        }
-      } else {
-        const newHabit = {
-          id: 'h-' + Date.now(),
-          pillar,
-          time,
-          title,
-          peak,
-          mvs,
-          mode: 'peak',
-          completed: false
-        };
-        state.habits.push(newHabit);
-        showToast('New non-negotiable added', 'emerald');
-      }
-
-      saveState();
-      renderAll();
-      closeHabitModal();
-    }
-
-    function deleteHabit(id) {
-      state.habits = state.habits.filter(h => h.id !== id);
-      saveState();
-      renderAll();
-      showToast('Standard removed', 'slate');
-    }
-
-    // =====================================================================
-    // SLIP-UP / OFF-DAY RESET PROTOCOL MODAL LOGIC
-    // =====================================================================
-    function openResetProtocolModal() {
-      renderProtocolSteps();
-      const modal = document.getElementById('protocol-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeResetProtocolModal() {
-      const modal = document.getElementById('protocol-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderProtocolSteps() {
-      const container = document.getElementById('protocol-steps-container');
-      container.innerHTML = state.protocolSteps.map(step => `
-        <div 
-          onclick="toggleProtocolStep('${step.id}')" 
-          class="p-3.5 rounded-xl border cursor-pointer transition flex items-start gap-3 ${
-            step.checked 
-              ? 'bg-amber-500/10 border-amber-500/40' 
-              : 'bg-slate-50 dark:bg-charcoal-850 border-slate-200 dark:border-charcoal-700 hover:border-amber-500/50'
-          }"
-        >
-          <div class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition ${
-            step.checked 
-              ? 'bg-amber-500 border-amber-500 text-charcoal-950' 
-              : 'border-slate-300 dark:border-charcoal-600'
-          }">
-            ${step.checked ? `
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-              </svg>
-            ` : ''}
-          </div>
-          <div>
-            <h4 class="text-sm font-bold ${step.checked ? 'line-through text-slate-400' : ''}">${escapeHTML(step.title)}</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(step.desc)}</p>
-          </div>
+  <div id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-charcoal-900 border border-slate-200 dark:border-charcoal-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between pb-4 border-b border-slate-200 dark:border-charcoal-800">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Execution Telemetry
+          </span>
+          <h2 id="history-modal-title" class="text-xl font-extrabold mt-0.5">History & 7-Day Review</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Snapshots are logged automatically when you reset a day or roll over to a new calendar date.
+          </p>
         </div>
-      `).join('');
-    }
+        <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-charcoal-800" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-    function toggleProtocolStep(id) {
-      const step = state.protocolSteps.find(s => s.id === id);
-      if (step) {
-        step.checked = !step.checked;
-        saveState();
-        renderProtocolSteps();
-      }
-    }
+      <!-- 7-Day Review Summary Grid -->
+      <div id="weekly-review-summary" class="grid grid-cols-3 gap-3 my-4">
+        <!-- Populated dynamically by JS -->
+      </div>
 
-    function saveProtocolNote(val) {
-      state.protocolNote = val;
-      saveState();
-    }
+      <!-- Daily History Log List -->
+      <div class="flex-1 overflow-y-auto pr-1 space-y-2.5" id="history-log-container">
+        <!-- Populated dynamically by JS -->
+      </div>
 
-    function resetProtocolSteps() {
-      state.protocolSteps.forEach(s => s.checked = false);
-      state.protocolNote = '';
-      document.getElementById('protocol-friction-note').value = '';
-      saveState();
-      renderProtocolSteps();
-    }
+      <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-200 dark:border-charcoal-800">
+        <button onclick="clearHistoryLog()" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">
+          Clear History Log
+        </button>
+        <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-charcoal-950 hover:opacity-90 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
 
-    function completeProtocolAndClose() {
-      closeResetProtocolModal();
-      showToast('Course corrected. Execute your next Minimum Viable win.', 'amber');
-    }
-
-    // =====================================================================
-    // NEW DAY RESET MODAL LOGIC
-    // =====================================================================
-    function openConfirmResetModal() {
-      const modal = document.getElementById('confirm-reset-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmResetModal() {
-      const modal = document.getElementById('confirm-reset-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function executeNewDayReset() {
-      const hadAnyCompleted = state.habits.some(h => h.completed);
-      if (hadAnyCompleted) {
-        state.streak += 1;
-      }
-      state.habits.forEach(h => {
-        h.completed = false;
-      });
-      state.lastDay = todayKey();
-      saveState();
-      renderAll();
-      closeConfirmResetModal();
-      showToast(
-        hadAnyCompleted 
-          ? `Day banked! Streak is now ${state.streak} days. Fresh slate ready.` 
-          : 'New day initialized. Win the morning anchor.',
-        'emerald'
-      );
-    }
-
-    // =====================================================================
-    // BACKUP: EXPORT / IMPORT + NEW-DAY DETECTION
-    // Data lives in this browser only (localStorage). Export monthly.
-    // =====================================================================
-    function todayKey() {
-      const d = new Date();
-      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    }
-    function checkNewDay() {
-      const today = todayKey();
-      if (!state.lastDay) { state.lastDay = today; saveState(); return; }
-      if (state.lastDay !== today) {
-        // New calendar day: fresh slate, do NOT auto-bank a streak.
-        // Banking only happens explicitly via Reset Day / Confirm & Reset Day.
-        state.habits.forEach(h => { h.completed = false; });
-        state.lastDay = today;
-        saveState();
-        renderAll();
-        showToast('New day detected. Fresh slate ready — streak banks only when you tap Reset Day.', 'amber');
-      }
-    }
-    function exportState() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'discipline-equals-freedom-backup-' + todayKey() + '.json';
-        document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup downloaded. Keep it somewhere safe.', 'emerald');
-      } catch (err) { console.error(err); showToast('Export failed in this browser.', 'amber'); }
-    }
-    function importState(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.habits)) throw new Error('Invalid backup file');
-          state = { ...state, ...parsed, habits: parsed.habits, protocolSteps: Array.isArray(parsed.protocolSteps) && parsed.protocolSteps.length ? parsed.protocolSteps : state.protocolSteps };
-          state.lastDay = state.lastDay || todayKey();
-          saveState(); renderAll();
-          showToast('Backup restored.', 'emerald');
-        } catch (err) { console.error(err); showToast('That file is not a valid tracker backup.', 'amber'); }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    // =====================================================================
-    // UTILITIES (Toast Notifications & HTML Escaping)
-    // =====================================================================
-    function showToast(message, color = 'emerald') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      
-      const borderClass = color === 'amber' 
-        ? 'border-amber-500/40 bg-charcoal-900 text-amber-300' 
-        : color === 'emerald' 
-          ? 'border-emerald-500/40 bg-charcoal-900 text-emerald-300'
-          : 'border-slate-600 bg-charcoal-900 text-slate-200';
-
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${borderClass}`;
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full ${color === 'amber' ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
-        <span>${escapeHTML(message)}</span>
-      `;
-
-      container.appendChild(toast);
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return str.replace(/[&<>"']/g, match => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[match]));
-    }
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
